@@ -979,6 +979,10 @@ app.get(['/pack', '/pack/'], (req, res) => {
     res.sendFile(path.join(__dirname, 'pack', 'index.html'));
 });
 
+app.get(['/demo/tornojusto', '/demo/tornojusto/'], (req, res) => {
+    res.sendFile(path.join(__dirname, 'demo', 'tornojusto', 'index.html'));
+});
+
 app.use(express.static(__dirname, {
     redirect: false,
     setHeaders(res, filePath) {

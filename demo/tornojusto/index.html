@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Torno Justo SPA — demo de cotización | Miespacio</title>
+    <meta
+      name="description"
+      content="Demo: web + bot de cotización + abono para Torno Justo SPA. Trabajo de prueba de Miespacio. No es el sitio oficial."
+    />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/demo/tornojusto/styles.css" />
+  </head>
+  <body>
+    <div class="demo-bar">DEMO Miespacio · no es el sitio oficial</div>
+
+    <header class="nav">
+      <div class="nav-inner">
+        <a class="nav-logo" href="#inicio">
+          <img
+            src="https://tornojusto.cl/images/214%2C4419x992%2B0%2B2628/17102932/LOGOTORNOBLANCO-wT_xEcuXdsdB_DvrxHgTHQ.png"
+            alt="Torno Justo SPA"
+          />
+        </a>
+        <nav>
+          <a class="is-on" href="#inicio">Inicio</a>
+          <a href="#nosotros">Nosotros</a>
+          <a href="#servicios">Servicios</a>
+          <a href="#contacto">Contacto</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="inicio">
+      <section
+        class="hero"
+        style="background-image: url('https://tornojusto.cl/images/1200/17102957/BannerdeTORNO-SMxEriXqA7erAVWXmUgnzw.png')"
+      >
+        <div class="hero-inner">
+          <h1>Diseño y fabricación de piezas mecánicas para las industrias, corte láser CNC</h1>
+          <button class="btn-y" type="button" data-open-chat>Cotizar ahora</button>
+        </div>
+      </section>
+
+      <section
+        class="band"
+        id="nosotros"
+        style="background-image: url('https://tornojusto.cl/images/1920/17632297/TORNO2-EptSSgKUvkRIPdxJicC1HA.jpg')"
+      >
+        <div class="band-inner">
+          <h2>Acerca de nosotros</h2>
+          <p>
+            Torno Justo es una empresa líder en el diseño, fabricación y reparación de piezas
+            mecánicas de alta precisión, orientada a satisfacer las necesidades de la industria en general.
+          </p>
+          <p>
+            Además, contamos con un enfoque especializado en la fabricación de componentes para
+            robótica marina, así como en brindar soluciones personalizadas a centros de acuicultura
+            y plantas de procesamiento de salmón.
+          </p>
+          <p>
+            Este demo muestra cómo un cliente manda foto o plano, el bot responde horario y pide el
+            abono para partir — sin que se pierda el WhatsApp.
+          </p>
+        </div>
+      </section>
+
+      <section class="clients">
+        <h2>Algunos de nuestros clientes</h2>
+        <div class="logo-row">
+          <img src="https://tornojusto.cl/images/200/17103900/aquarovlogo-BQtqEx8-Tyz8WRDoTvoZGg.png" alt="AquaROV" />
+          <img src="https://tornojusto.cl/images/167/17574424/aquachilelogo-Kr-DJkqs7EA760VsnQqVTQ.jpg" alt="AquaChile" />
+          <img src="https://tornojusto.cl/images/159/17574240/dlclogo-XbanvKiXIpGwL_KHuR57Fw.jpg" alt="DLC" />
+          <img src="https://tornojusto.cl/images/200/17574486/PERNOJUSTOpublicidad-fyGncsnr6bgZxyS2xAKnmQ.jpg" alt="Perno Justo" />
+        </div>
+      </section>
+
+      <section class="services" id="servicios">
+        <h2>Servicios</h2>
+        <p class="lead">
+          Tornería, corte CNC, soldadura y fresado, con precisión para la industria.
+        </p>
+        <div class="svc-grid">
+          <article>
+            <img src="https://tornojusto.cl/images/1920/17632293/TORNO1--fZq09xLhOpCbColqxQVZQ.jpg" alt="Tornería" />
+            <h3>Tornería</h3>
+          </article>
+          <article>
+            <img src="https://tornojusto.cl/images/1920/17686507/WhatsAppImage2025-07-14at22.29.33_cd8351dc-PElBpCIPHETt4SLcyfyXTw.jpg" alt="Corte CNC láser" />
+            <h3>Corte CNC láser</h3>
+          </article>
+          <article>
+            <img src="https://tornojusto.cl/images/1920/17632314/TORNO5-T3CkZwf7b3yOTB6vWfnYqg.jpg" alt="Soldadura" />
+            <h3>Soldadura</h3>
+          </article>
+          <article>
+            <img src="https://tornojusto.cl/images/1920/17632305/TORNO7-D7jWmROLICLGMV4w0DUDtA.jpg" alt="Fresadora" />
+            <h3>Fresadora</h3>
+          </article>
+          <article>
+            <img src="https://tornojusto.cl/images/1920/17632294/TORNO29-WrB1I3QSi8Pp9YLAndlfhA.jpg" alt="Servicio en terreno" />
+            <h3>Servicio en terreno</h3>
+          </article>
+        </div>
+      </section>
+
+      <section class="steps" id="cotizar">
+        <h2>Cómo entra un trabajo</h2>
+        <ol>
+          <li>
+            <strong>01 · Foto o plano</strong>
+            <span>WhatsApp o este chat. Material, cantidad y para cuándo.</span>
+          </li>
+          <li>
+            <strong>02 · El bot responde</strong>
+            <span>Horario, qué hacen, qué falta. Fuera de hora igual queda registrado.</span>
+          </li>
+          <li>
+            <strong>03 · Abono para partir</strong>
+            <span>Mercado Pago o transferencia. En este demo no se cobra plata real.</span>
+          </li>
+        </ol>
+        <button class="btn-y" type="button" data-open-chat>Probar el bot de cotización</button>
+        <p class="fine">
+          Sitio oficial:
+          <a href="https://tornojusto.cl/" target="_blank" rel="noopener">tornojusto.cl</a>
+        </p>
+      </section>
+
+      <section class="foot-info" id="contacto">
+        <div>
+          <h3>Horarios de atención</h3>
+          <p>Lunes a Viernes: 9:00 hrs a 18:00 hrs</p>
+          <p>Sábado: 10:00 hrs a 14:00 hrs</p>
+        </div>
+        <div>
+          <h3>Dirección</h3>
+          <p>Ruta V-505, Puerto Montt</p>
+          <p>Referencia: frente a pasarela del ingreso de La Vara</p>
+          <p>5480000</p>
+        </div>
+        <div>
+          <h3>Contacto</h3>
+          <p><a href="https://wa.me/56998414999">+56 9 9841 4999</a></p>
+          <p><a href="mailto:ventas@tornojusto.cl">ventas@tornojusto.cl</a></p>
+          <p><a href="https://www.instagram.com/tornojustospa/" target="_blank" rel="noopener">@tornojustospa</a></p>
+        </div>
+        <div class="map">
+          <iframe
+            title="Mapa Torno Justo SPA"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            src="https://maps.google.com/maps?q=-41.4268224,-72.9119053&z=15&output=embed"
+          ></iframe>
+        </div>
+      </section>
+    </main>
+
+    <footer class="legal">
+      Demo armado por <a href="https://www.miespacio.blog/pack">Miespacio</a>
+      como trabajo de prueba. No reemplaza el sitio ni el WhatsApp de Torno Justo SPA.
+    </footer>
+
+    <button class="fab" type="button" data-open-chat aria-label="Abrir chat">Chat</button>
+
+    <div class="chat" id="chat" hidden>
+      <header class="chat-head">
+        <div>
+          <strong>Cotización Torno Justo</strong>
+          <span>Bot demo · no es una persona</span>
+        </div>
+        <button type="button" class="chat-x" data-close-chat aria-label="Cerrar">×</button>
+      </header>
+      <div class="chat-log" id="chat-log" role="log" aria-live="polite"></div>
+      <div class="chat-chips" id="chat-chips"></div>
+      <form class="chat-form" id="chat-form">
+        <input id="chat-input" type="text" autocomplete="off" placeholder="Escribe acá…" maxlength="400" />
+        <button type="submit">Enviar</button>
+      </form>
+    </div>
+
+    <div class="pay" id="pay" hidden>
+      <div class="pay-card" role="dialog" aria-labelledby="pay-title">
+        <p class="pay-demo">DEMO · no se cobra plata real</p>
+        <h2 id="pay-title">Abono para partir el trabajo</h2>
+        <p>
+          En producción esto iría a Mercado Pago o transferencia del taller.
+          Acá usamos <strong>$80.000 CLP</strong> solo para mostrar el flujo.
+        </p>
+        <dl>
+          <div><dt>Trabajo</dt><dd id="pay-job">—</dd></div>
+          <div><dt>Abono (ejemplo)</dt><dd>$80.000</dd></div>
+        </dl>
+        <button class="btn-y" type="button" id="pay-mp">Pagar con Mercado Pago</button>
+        <button class="btn-ghost" type="button" id="pay-tr">Simular transferencia</button>
+        <button class="pay-cancel" type="button" id="pay-cancel">Cancelar</button>
+      </div>
+    </div>
+
+    <script src="/demo/tornojusto/app.js"></script>
+  </body>
+</html>
