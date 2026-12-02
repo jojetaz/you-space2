@@ -979,11 +979,25 @@ app.get(['/pack', '/pack/'], (req, res) => {
     res.sendFile(path.join(__dirname, 'pack', 'index.html'));
 });
 
+// AdSense: ads.txt debe ser texto plano (no el HTML de la SPA)
+app.get('/ads.txt', (req, res) => {
+    const adsPath = path.join(__dirname, 'ads.txt');
+    if (!fs.existsSync(adsPath)) {
+        return res.status(404).type('text/plain').send('Not found');
+    }
+    res.type('text/plain; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=300');
+    return res.sendFile(adsPath);
+});
+
 app.use(express.static(__dirname, {
     redirect: false,
     setHeaders(res, filePath) {
         if (/\.(html|js|css)$/i.test(filePath)) {
             res.setHeader('Cache-Control', 'no-cache');
+        }
+        if (/ads\.txt$/i.test(filePath)) {
+            res.setHeader('Content-Type', 'text/plain; charset=utf-8');
         }
     }
 }));

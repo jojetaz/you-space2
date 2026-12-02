@@ -925,5 +925,18 @@ document.addEventListener('DOMContentLoaded', function() {
             localStorage.setItem(INTRO_KEY, '1');
             openSubscriptionModal();
         }
+
+        // Inicializa unidades AdSense manuales si existen en el DOM
+        try {
+            const adNodes = document.querySelectorAll('ins.adsbygoogle');
+            if (adNodes.length) {
+                window.adsbygoogle = window.adsbygoogle || [];
+                adNodes.forEach(() => {
+                    window.adsbygoogle.push({});
+                });
+            }
+        } catch (_adsError) {
+            // Si el bloqueador de anuncios impide la carga, no romper la app
+        }
     });
 });

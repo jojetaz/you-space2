@@ -1068,6 +1068,29 @@ body::after {
     }
 }
 
+/* ============================================
+   Google AdSense — espacios reservados
+   ============================================ */
+.ad-slot {
+    width: 100%;
+    max-width: 1400px;
+    margin: 1.5rem auto;
+    min-height: 90px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.ad-slot:empty {
+    display: none;
+}
+
+.ad-slot .adsbygoogle {
+    display: block;
+    width: 100%;
+}
+
 /* Refuerzo final para iconos móviles (evita que reglas base muestren texto) */
 @media (max-width: 900px) {
     .header .user-access-btn {
