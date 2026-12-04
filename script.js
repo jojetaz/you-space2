@@ -29,7 +29,40 @@ document.addEventListener('DOMContentLoaded', function() {
     let activeUser = { username: 'Invitado', role: 'invitado', plan: 'free', vipStatus: 'none', vipActive: false };
     let activeCategory = 'all';
     let cachedTools = [];
+    let allTools = [];
+    let newsItems = [];
+    let newsFilter = 'Todas';
+    let catalogGroup = 'all';
     let currentPanel = 'home';
+    const CATEGORY_META = {
+        'Audio y Edición': { icon: 'headphones', group: 'ia', desc: 'Síntesis de voz, limpieza acústica, masterización y música generativa.' },
+        'Chatbots': { icon: 'message-square-code', group: 'ia', desc: 'Modelos conversacionales avanzados, asistentes personales y agentes.' },
+        'Crear Páginas Web': { icon: 'globe', group: 'dev', desc: 'Constructores visuales con IA, despliegue instantáneo y diseño UI.' },
+        'Cursos': { icon: 'graduation-cap', group: 'biz', desc: 'Formación gratuita y certificada en IA, ingeniería de prompts y tech.' },
+        'Diseño Gráfico': { icon: 'palette', group: 'ia', desc: 'Generación de imágenes, vectorización, retoque y branding con IA.' },
+        'Dropshipping': { icon: 'shopping-bag', group: 'biz', desc: 'Investigación de productos ganadores, automatización y tiendas.' },
+        'Freelance': { icon: 'briefcase', group: 'biz', desc: 'Productividad, gestión de clientes, facturación y propuestas.' },
+        'Generación de Video e IA': { icon: 'clapperboard', group: 'ia', desc: 'Texto a vídeo, avatares digitales, doblaje y edición automática.' },
+        'Generación de Vídeo e IA': { icon: 'clapperboard', group: 'ia', desc: 'Texto a vídeo, avatares digitales, doblaje y edición automática.' },
+        'Herramientas Exclusivas VIP': { icon: 'crown', group: 'vip', desc: 'Bóveda Supernova VIP: flujos, prompts maestros y recursos privados.' },
+        'Herramientas de Reparación': { icon: 'wrench', group: 'dev', desc: 'Diagnóstico de hardware, recuperación de datos y mantenimiento.' },
+        'Imagen 3D': { icon: 'box', group: 'dev', desc: 'Modelado 3D desde texto o imagen, texturas y entornos.' },
+        'Impresoras 3D': { icon: 'printer', group: 'dev', desc: 'Slicers avanzados, repositorios STL y calibración de filamento.' },
+        'Ofertas y Viajes': { icon: 'plane', group: 'biz', desc: 'Rastreadores de vuelos, itinerarios con IA y alertas.' },
+        'Presentaciones y Datos': { icon: 'bar-chart-3', group: 'biz', desc: 'Diapositivas automáticas, dashboards e infografías.' },
+        'Programación e IA': { icon: 'terminal', group: 'dev', desc: 'Editores de código con IA, autocompletado, debugging y Git.' },
+        'Recursos de IA': { icon: 'cpu', group: 'ia', desc: 'Repositorios de modelos, datasets, benchmarks y directorios.' },
+        'Seguridad Digital': { icon: 'shield-check', group: 'dev', desc: 'Gestores de contraseñas, análisis de malware y privacidad.' },
+        'Tips para PC': { icon: 'laptop', group: 'dev', desc: 'Optimización de Windows, utilidades ligeras y atajos esenciales.' }
+    };
+
+    function categoryMeta(name) {
+        return CATEGORY_META[name] || { icon: 'sparkles', group: 'biz', desc: 'Herramientas de esta categoría.' };
+    }
+
+    function toolsFor(name) {
+        return allTools.filter((tool) => tool.categoria === name);
+    }
 
     function escapeHtml(text) {
         const div = document.createElement('div');
@@ -188,14 +221,57 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function renderCategoryCards(categories) {
-        const container = document.getElementById('cards-section');
+        const container = document.getElementById('categoriesGrid');
         if (!container) return;
-        container.innerHTML = categories.map((category) => `
-            <a href="#" class="card ${category === VIP_CATEGORY ? 'vip-card' : ''}" data-category="${escapeHtml(category)}">
-                <div class="card-icon"><span class="card-emoji">${categoryIcon(category)}</span></div>
-                <span class="card-title">${escapeHtml(category)}</span>
-            </a>
-        `).join('');
+        const query = (document.getElementById('categorySearchInput')?.value || '').trim().toLowerCase();
+        const filtered = categories.filter((category) => {
+            const meta = categoryMeta(category);
+            if (catalogGroup !== 'all' && meta.group !== catalogGroup) return false;
+            if (!query) return true;
+            const tools = toolsFor(category);
+            return category.toLowerCase().includes(query)
+                || meta.desc.toLowerCase().includes(query)
+                || tools.some((tool) => tool.nombre.toLowerCase().includes(query) || (tool.descripcion || '').toLowerCase().includes(query));
+        });
+        const totalTools = filtered.reduce((sum, category) => sum + toolsFor(category).length, 0);
+        const counter = document.getElementById('categoryCounter');
+        if (counter) counter.textContent = `${filtered.length} categorías · ${totalTools} herramientas`;
+        const modules = document.getElementById('stat-modules');
+        const statTools = document.getElementById('stat-tools');
+        if (modules) modules.textContent = String(categories.length || 0);
+        if (statTools) statTools.textContent = allTools.length ? `+${allTools.length}` : '—';
+        if (!filtered.length) {
+            container.innerHTML = '<div class="col-span-full glass-card rounded-2xl p-10 text-center text-slate-300">No hay categorías para esa búsqueda.</div>';
+            return;
+        }
+        container.innerHTML = filtered.map((category) => {
+            const meta = categoryMeta(category);
+            const tools = toolsFor(category);
+            const isVip = category === VIP_CATEGORY;
+            const preview = tools.slice(0, 2).map((tool) => tool.nombre).join(', ');
+            return `
+                <button type="button" data-category="${escapeHtml(category)}" class="glass-card ${isVip ? 'vip-card' : ''} rounded-2xl p-5 cursor-pointer group flex flex-col justify-between text-left">
+                    <div>
+                        <div class="flex items-start justify-between gap-3 mb-4">
+                            <div class="w-11 h-11 rounded-xl flex items-center justify-center ${isVip ? 'bg-amber-400/20 border border-amber-300/60 text-amber-300' : 'bg-sky-400/10 border border-sky-400/30 text-sky-300'}">
+                                <i data-lucide="${meta.icon}" class="w-5 h-5"></i>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                ${isVip ? '<span class="px-2 py-0.5 rounded-md bg-gradient-to-r from-amber-300 to-yellow-500 text-slate-950 font-mono font-bold text-[10px]">★ VIP</span>' : ''}
+                                <span class="px-2 py-0.5 rounded-md bg-white/[0.06] border border-white/[0.08] font-mono text-[11px] text-slate-300">${tools.length} tools</span>
+                            </div>
+                        </div>
+                        <h3 class="font-display text-xl font-bold mb-1.5 ${isVip ? 'text-amber-300' : 'text-white'}">${escapeHtml(category)}</h3>
+                        <p class="text-base text-slate-400 leading-relaxed line-clamp-2">${escapeHtml(meta.desc)}</p>
+                    </div>
+                    <div class="pt-4 mt-4 border-t border-white/[0.07] flex items-center justify-between text-[11px]">
+                        <span class="text-slate-400 truncate max-w-[160px]">${escapeHtml(preview || 'Explorar herramientas')}</span>
+                        <span class="${isVip ? 'text-amber-300' : 'text-sky-300'} font-medium">Explorar</span>
+                    </div>
+                </button>
+            `;
+        }).join('');
+        window.refreshIcons?.();
     }
 
     async function loadCategories() {
@@ -210,10 +286,19 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
+    async function loadAllTools() {
+        try {
+            allTools = await apiRequest('/api/tools');
+            if (!Array.isArray(allTools)) allTools = [];
+        } catch (_error) {
+            allTools = [];
+        }
+        renderCategoryCards(CATEGORIES);
+    }
+
     function closeAllPanels() {
-        document.getElementById('hero-section')?.classList.add('hidden');
-        document.getElementById('news-section')?.classList.add('hidden');
-        document.getElementById('cards-section')?.classList.add('hidden');
+        document.getElementById('site-home')?.classList.add('hidden');
+        document.getElementById('app-panels')?.classList.remove('hidden');
         document.getElementById('tools-panel')?.classList.remove('active');
         document.getElementById('community-panel')?.classList.remove('active');
         document.getElementById('admin-panel')?.classList.remove('active');
@@ -221,12 +306,12 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function showHome() {
         currentPanel = 'home';
-        document.getElementById('hero-section')?.classList.remove('hidden');
-        document.getElementById('news-section')?.classList.remove('hidden');
-        document.getElementById('cards-section')?.classList.remove('hidden');
+        document.getElementById('site-home')?.classList.remove('hidden');
+        document.getElementById('app-panels')?.classList.add('hidden');
         document.getElementById('tools-panel')?.classList.remove('active');
         document.getElementById('community-panel')?.classList.remove('active');
         document.getElementById('admin-panel')?.classList.remove('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     async function showToolsPanel() {
@@ -352,14 +437,21 @@ document.addEventListener('DOMContentLoaded', function() {
     function renderAccessUI() {
         const accessBtn = document.getElementById('user-access-btn');
         const addBtn = document.getElementById('tools-add-btn');
+        const tier = hasVipAccess() ? 'VIP' : (activeUser.plan === 'vip' ? 'VIP pendiente' : 'Gratis');
+        const label = `Acceso: ${activeUser.username} (${activeUser.role} - ${tier})`;
+        const session = document.getElementById('session-label');
+        const sessionMobile = document.getElementById('session-label-mobile');
+        if (session) session.textContent = label;
+        if (sessionMobile) sessionMobile.textContent = label;
         if (accessBtn) {
-            const tier = hasVipAccess() ? 'VIP' : (activeUser.plan === 'vip' ? 'VIP pendiente' : 'Gratis');
-            accessBtn.textContent = `Acceso: ${activeUser.username} (${activeUser.role} - ${tier})`;
-            accessBtn.setAttribute('aria-label', accessBtn.textContent);
-            accessBtn.title = accessBtn.textContent;
+            accessBtn.setAttribute('aria-label', label);
+            accessBtn.title = label;
+            accessBtn.classList.toggle('bg-amber-400/10', hasVipAccess());
+            accessBtn.classList.toggle('border-amber-400/35', hasVipAccess());
         }
         if (addBtn) addBtn.classList.toggle('hidden', !isAdmin());
         document.getElementById('nav-admin')?.classList.toggle('hidden', !isAdmin());
+        document.getElementById('nav-admin-mobile')?.classList.toggle('hidden', !isAdmin());
     }
 
     function renderToolsTable(list, customMessage) {
@@ -798,26 +890,23 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
-    document.getElementById('cards-section')?.addEventListener('click', async (e) => {
-        const card = e.target.closest('.card');
+    document.getElementById('categoriesGrid')?.addEventListener('click', (e) => {
+        const card = e.target.closest('[data-category]');
         if (!card) return;
-        e.preventDefault();
-        activeCategory = card.getAttribute('data-category') || 'all';
-        await showToolsPanel();
+        openCategoryModal(card.getAttribute('data-category'));
     });
 
-    document.querySelectorAll('.nav-links a').forEach((link) => {
+    document.querySelectorAll('[data-nav]').forEach((link) => {
         link.addEventListener('click', async (e) => {
-            e.preventDefault();
             const nav = link.getAttribute('data-nav');
-            if (nav === 'inicio') return showHome();
+            if (nav === 'inicio') {
+                e.preventDefault();
+                return showHome();
+            }
             if (nav === 'comunidad') return showCommunityPanel();
             if (nav === 'admin') return showAdminPanel();
-            if (nav === 'contacto') {
-                showInfoModal('Contacto', 'Puedes crear un usuario gratis o VIP y participar en la comunidad. Próximamente añadiremos soporte directo.');
-                return;
-            }
             if (nav === 'suscripcion') {
+                e.preventDefault();
                 openSubscriptionModal();
             }
         });
@@ -840,71 +929,234 @@ document.addEventListener('DOMContentLoaded', function() {
         return date.toLocaleString('es', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
     }
 
+    function timeAgo(value) {
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return '';
+        const mins = Math.max(1, Math.round((Date.now() - date.getTime()) / 60000));
+        if (mins < 60) return `Hace ${mins} min`;
+        const hours = Math.round(mins / 60);
+        if (hours < 24) return `Hace ${hours} h`;
+        const days = Math.round(hours / 24);
+        return `Hace ${days} d`;
+    }
+
+    function newsTopic(item) {
+        const text = `${item.title} ${item.summary}`.toLowerCase();
+        if (/europa|regul|ucrania|gobierno|ue\b|bruselas/.test(text)) return 'Europa & Regulación';
+        if (/cripto|bitcoin|seguridad|ciber|hack/.test(text)) return 'Cripto & Seguridad';
+        if (/empresa|compra|negocio|mercado|startup/.test(text)) return 'Empresas';
+        return 'Modelos & IA';
+    }
+
     function renderNews(items, updatedAt) {
-        const grid = document.getElementById('news-grid');
-        const stamp = document.getElementById('news-updated');
+        const grid = document.getElementById('newsBentoGrid');
+        const stamp = document.getElementById('lastUpdatedText');
         if (!grid) return;
-        if (!items.length) {
-            grid.innerHTML = '<p class="news-status">No hay titulares disponibles en este momento.</p>';
-            return;
+        const visible = newsFilter === 'Todas' ? items : items.filter((item) => newsTopic(item) === newsFilter);
+        if (!visible.length) {
+            grid.innerHTML = '<p class="col-span-full text-slate-400">No hay titulares en este filtro.</p>';
+        } else {
+            grid.innerHTML = visible.map((item, index) => {
+                const featured = index === 0 && newsFilter === 'Todas';
+                const span = featured ? 'lg:col-span-6 lg:row-span-2' : (newsFilter === 'Todas' ? 'lg:col-span-3' : 'lg:col-span-4');
+                const ago = timeAgo(item.published);
+                return `
+                    <article data-news-index="${index}" class="${span} glass-card rounded-3xl p-6 flex flex-col justify-between cursor-pointer group">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-4">
+                                <span class="px-2.5 py-1 rounded-md bg-sky-400/15 border border-sky-400/35 text-sky-300 font-mono text-[11px] font-semibold">${escapeHtml(item.source || 'IA')}</span>
+                                <span class="font-mono text-[11px] text-slate-400">${escapeHtml(ago)}</span>
+                            </div>
+                            ${featured ? `<div class="relative h-44 w-full rounded-2xl mb-5 overflow-hidden bg-gradient-to-br from-[#060c1f] via-[#131033] to-[#040814] border border-white/10 flex items-center justify-center">
+                                <div class="absolute inset-0 opacity-30" style="background-image: radial-gradient(#38bdf8 1px, transparent 1px); background-size: 18px 18px;"></div>
+                                <svg class="w-48 h-32 text-sky-300" viewBox="0 0 240 140" fill="none" aria-hidden="true">
+                                    <circle cx="120" cy="70" r="48" stroke="currentColor" stroke-width="1" stroke-dasharray="4 5"></circle>
+                                    <circle cx="120" cy="70" r="28" stroke="#a855f7" stroke-width="1.5"></circle>
+                                    <path d="M35 70H92M148 70H205M120 12V42M120 98V128" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"></path>
+                                    <circle cx="120" cy="70" r="6" fill="#fbbf24"></circle>
+                                </svg>
+                            </div>` : ''}
+                            <h3 class="font-display ${featured ? 'text-3xl' : 'text-xl'} font-bold leading-snug text-white mb-2">${escapeHtml(item.title)}</h3>
+                            ${item.summary ? `<p class="text-base text-slate-400 leading-relaxed line-clamp-3">${escapeHtml(item.summary)}</p>` : ''}
+                        </div>
+                        <div class="pt-4 mt-4 border-t border-white/[0.08] text-xs text-sky-300">Leer</div>
+                    </article>
+                `;
+            }).join('');
         }
-        grid.innerHTML = items.map((item) => `
-            <a class="news-card" href="${escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer" ${item.image ? `style="--card-image:url('${escapeHtml(item.image)}')"` : ''}>
-                <span class="news-source">${escapeHtml(item.source || 'IA')}</span>
-                <h3>${escapeHtml(item.title)}</h3>
-                ${item.summary ? `<p class="news-summary">${escapeHtml(item.summary)}</p>` : ''}
-            </a>
-        `).join('');
         if (stamp && updatedAt) stamp.textContent = `Actualizado ${formatNewsDate(updatedAt)}`;
+        const allBtn = document.querySelector('.news-filter-btn[data-filter="Todas"]');
+        if (allBtn) allBtn.textContent = `Todas (${items.length})`;
+        window.refreshIcons?.();
     }
 
     async function loadNews() {
+        const icon = document.getElementById('refreshIcon');
+        icon?.classList.add('animate-spin');
         try {
             const data = await apiRequest('/api/news');
-            renderNews(Array.isArray(data.items) ? data.items : [], data.updatedAt);
+            newsItems = Array.isArray(data.items) ? data.items : [];
+            renderNews(newsItems, data.updatedAt);
         } catch (_error) {
-            const grid = document.getElementById('news-grid');
-            if (grid) grid.innerHTML = '<p class="news-status">No se pudieron cargar las noticias. Inténtalo de nuevo en unos minutos.</p>';
+            const grid = document.getElementById('newsBentoGrid');
+            if (grid) grid.innerHTML = '<p class="col-span-full text-slate-400">No se pudieron cargar las noticias. Inténtalo de nuevo en unos minutos.</p>';
+        } finally {
+            icon?.classList.remove('animate-spin');
         }
     }
 
-    function startHeroAnimation() {
-        const canvas = document.getElementById('hero-canvas');
-        if (!canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        const ctx = canvas.getContext('2d');
-        const dots = Array.from({ length: 48 }, () => ({
-            x: Math.random(),
-            y: Math.random(),
-            r: 0.6 + Math.random() * 1.8,
-            s: 0.15 + Math.random() * 0.45
-        }));
-        function resize() {
-            const ratio = Math.min(window.devicePixelRatio || 1, 2);
-            canvas.width = canvas.clientWidth * ratio;
-            canvas.height = canvas.clientHeight * ratio;
-        }
-        function frame(time) {
-            const w = canvas.width;
-            const h = canvas.height;
-            ctx.clearRect(0, 0, w, h);
-            dots.forEach((dot, index) => {
-                const y = ((dot.y + time * 0.00003 * dot.s) % 1) * h;
-                const x = (dot.x * w) + Math.sin(time * 0.001 + index) * 12;
-                ctx.beginPath();
-                ctx.fillStyle = `rgba(0, 194, 255, ${0.25 + dot.r / 6})`;
-                ctx.arc(x, y, dot.r * (window.devicePixelRatio || 1), 0, Math.PI * 2);
-                ctx.fill();
-            });
-            requestAnimationFrame(frame);
-        }
-        resize();
-        window.addEventListener('resize', resize);
-        requestAnimationFrame(frame);
+    function openNewsModal(index) {
+        const item = (newsFilter === 'Todas' ? newsItems : newsItems.filter((entry) => newsTopic(entry) === newsFilter))[index];
+        if (!item) return;
+        document.getElementById('modalNewsSource').textContent = item.source || 'IA';
+        document.getElementById('modalNewsCategory').textContent = newsTopic(item);
+        document.getElementById('modalNewsTitle').textContent = item.title;
+        document.getElementById('modalNewsTime').textContent = timeAgo(item.published);
+        document.getElementById('modalNewsBody').textContent = item.summary || '';
+        const link = document.getElementById('modalNewsLink');
+        if (link) link.href = item.link || '#';
+        const modal = document.getElementById('newsModal');
+        modal?.classList.remove('hidden');
+        modal?.classList.add('flex');
     }
+
+    function closeNewsModal() {
+        const modal = document.getElementById('newsModal');
+        modal?.classList.add('hidden');
+        modal?.classList.remove('flex');
+    }
+
+    async function openCategoryModal(categoryName) {
+        if (!categoryName) return;
+        if (categoryName === 'Generación de Vídeo e IA') categoryName = 'Generación de Video e IA';
+        const exact = CATEGORIES.find((name) => name.toLowerCase() === categoryName.toLowerCase());
+        if (exact) categoryName = exact;
+        if (categoryName === VIP_CATEGORY && !hasVipAccess()) {
+            openSubscriptionModal();
+            return;
+        }
+        const meta = categoryMeta(categoryName);
+        document.getElementById('catModalTitle').textContent = categoryName;
+        document.getElementById('catModalDesc').textContent = meta.desc;
+        const vipBadge = document.getElementById('catModalVipBadge');
+        const iconBox = document.getElementById('catModalIconBox');
+        const isVip = categoryName === VIP_CATEGORY;
+        vipBadge?.classList.toggle('hidden', !isVip);
+        if (iconBox) iconBox.innerHTML = `<i data-lucide="${meta.icon}" class="w-6 h-6"></i>`;
+        const manage = document.getElementById('cat-manage-btn');
+        if (manage) {
+            manage.classList.toggle('hidden', !isAdmin());
+            manage.onclick = async () => {
+                closeCategoryModal();
+                activeCategory = categoryName;
+                await showToolsPanel();
+            };
+        }
+        const list = document.getElementById('catModalToolsList');
+        if (list) list.innerHTML = '<p class="text-slate-400 text-sm">Cargando herramientas…</p>';
+        const modal = document.getElementById('categoryModal');
+        modal?.classList.remove('hidden');
+        modal?.classList.add('flex');
+        try {
+            const tools = await apiRequest(`/api/tools?categoria=${encodeURIComponent(categoryName)}`);
+            if (!list) return;
+            if (!tools.length) {
+                list.innerHTML = '<p class="text-slate-400 text-sm col-span-full">Todavía no hay herramientas en esta categoría.</p>';
+            } else {
+                list.innerHTML = tools.map((tool) => `
+                    <div class="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.09] flex flex-col justify-between gap-3">
+                        <div>
+                            <h4 class="font-display font-bold text-sm text-white mb-1">${escapeHtml(tool.nombre)}</h4>
+                            <p class="text-xs text-slate-400 leading-relaxed">${escapeHtml(tool.descripcion || '')}</p>
+                        </div>
+                        <a href="${escapeHtml(tool.url)}" target="_blank" rel="noopener noreferrer" class="text-xs font-medium ${isVip ? 'text-amber-300' : 'text-sky-300'}">Abrir herramienta</a>
+                    </div>
+                `).join('');
+            }
+        } catch (error) {
+            if (list) list.innerHTML = `<p class="text-slate-400 text-sm">${escapeHtml(error.message)}</p>`;
+        }
+        window.refreshIcons?.();
+    }
+
+    function closeCategoryModal() {
+        const modal = document.getElementById('categoryModal');
+        modal?.classList.add('hidden');
+        modal?.classList.remove('flex');
+    }
+
+    window.openCategoryModal = openCategoryModal;
+    window.closeCategoryModal = closeCategoryModal;
+    window.closeNewsModal = closeNewsModal;
+    window.refreshNewsFeed = loadNews;
+    window.renderGlobalSearch = function renderGlobalSearch(query) {
+        const container = document.getElementById('globalSearchResults');
+        if (!container) return;
+        const q = String(query || '').trim().toLowerCase();
+        const cats = CATEGORIES.filter((name) => !q || name.toLowerCase().includes(q) || toolsFor(name).some((tool) => tool.nombre.toLowerCase().includes(q))).slice(0, 5);
+        const news = newsItems.filter((item) => !q || item.title.toLowerCase().includes(q) || (item.source || '').toLowerCase().includes(q)).slice(0, 4);
+        let html = '';
+        if (cats.length) {
+            html += '<div class="px-2 py-1 font-mono text-[10px] uppercase text-slate-400">Categorías</div>';
+            html += cats.map((name) => `<button type="button" data-jump-category="${escapeHtml(name)}" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-sky-400/15 text-sm text-white">${escapeHtml(name)}</button>`).join('');
+        }
+        if (news.length) {
+            html += '<div class="px-2 py-1 mt-2 font-mono text-[10px] uppercase text-slate-400">Noticias</div>';
+            html += news.map((item) => `<a href="${escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer" class="block px-3 py-2.5 rounded-xl hover:bg-sky-400/15 text-xs text-white">${escapeHtml(item.title)}</a>`).join('');
+        }
+        container.innerHTML = html || '<div class="p-6 text-center text-xs text-slate-400">Sin resultados.</div>';
+    };
+
+    document.getElementById('newsBentoGrid')?.addEventListener('click', (e) => {
+        const card = e.target.closest('[data-news-index]');
+        if (!card) return;
+        openNewsModal(Number(card.getAttribute('data-news-index')));
+    });
+    document.getElementById('newsModal')?.addEventListener('click', (e) => { if (e.target.id === 'newsModal') closeNewsModal(); });
+    document.getElementById('categoryModal')?.addEventListener('click', (e) => { if (e.target.id === 'categoryModal') closeCategoryModal(); });
+    document.getElementById('refreshBtn')?.addEventListener('click', () => loadNews());
+    document.getElementById('categorySearchInput')?.addEventListener('input', () => renderCategoryCards(CATEGORIES));
+    document.getElementById('globalSearchInput')?.addEventListener('input', (e) => window.renderGlobalSearch(e.target.value));
+    document.getElementById('globalSearchResults')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-jump-category]');
+        if (!btn) return;
+        window.closeSearchModal?.();
+        openCategoryModal(btn.getAttribute('data-jump-category'));
+    });
+    document.getElementById('open-forum-btn')?.addEventListener('click', () => showCommunityPanel());
+    document.getElementById('user-access-btn-mobile')?.addEventListener('click', openAuthModal);
+    document.querySelectorAll('.news-filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            newsFilter = btn.dataset.filter || 'Todas';
+            document.querySelectorAll('.news-filter-btn').forEach((other) => {
+                other.className = 'news-filter-btn px-4 py-1.5 rounded-full text-xs font-medium bg-white/[0.05] text-slate-300 hover:bg-white/[0.1] border border-white/[0.08] transition shrink-0';
+            });
+            btn.className = 'news-filter-btn active px-4 py-1.5 rounded-full text-xs bg-sky-400 text-slate-950 font-bold shadow-[0_0_20px_rgba(56,189,248,0.4)] transition shrink-0';
+            renderNews(newsItems, Date.now());
+        });
+    });
+    document.querySelectorAll('.cat-group-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            catalogGroup = btn.dataset.group || 'all';
+            document.querySelectorAll('.cat-group-btn').forEach((other) => {
+                other.className = other.dataset.group === 'vip'
+                    ? 'cat-group-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-amber-400/10 text-amber-300 hover:bg-amber-400/20 border border-amber-400/30 transition shrink-0'
+                    : 'cat-group-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-white/[0.04] text-slate-300 hover:bg-white/[0.09] border border-white/[0.08] transition shrink-0';
+            });
+            btn.className = 'cat-group-btn active px-3.5 py-1.5 rounded-full text-xs font-bold bg-purple-500 text-white shadow-[0_0_18px_rgba(168,85,247,0.45)] transition shrink-0';
+            renderCategoryCards(CATEGORIES);
+        });
+    });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            closeNewsModal();
+            closeCategoryModal();
+            window.closeSearchModal?.();
+        }
+    });
 
     loadNews();
     setInterval(loadNews, 20 * 60 * 1000);
-    startHeroAnimation();
 
     document.querySelector('.search-btn')?.addEventListener('click', () => {
         if (currentPanel !== 'tools') return showInfoModal('Búsqueda', 'Abre una categoría para buscar herramientas.');
@@ -956,6 +1208,7 @@ document.addEventListener('DOMContentLoaded', function() {
     resolveApiBase().catch(() => null).finally(async function() {
         await restoreSession();
         await loadCategories();
+        await loadAllTools();
         initTheme();
         renderAccessUI();
         showHome();

@@ -662,6 +662,8 @@ function decodeXml(text) {
     return String(text || '')
         .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
         .replace(/&amp;/g, '&')
+        .replace(/&nbsp;|&#160;/gi, ' ')
+        .replace(/&#(\d+);/g, (_, code) => String.fromCharCode(Number(code)))
         .replace(/&lt;/g, '<')
         .replace(/&gt;/g, '>')
         .replace(/&quot;/g, '"')
@@ -1072,8 +1074,48 @@ function sendPlainTextFile(res, filename) {
     return res.sendFile(filePath);
 }
 
+app.get('/vista-osiris', async (req, res) => {
+    try {
+        const query = req.originalUrl.includes('?') ? req.originalUrl.slice(req.originalUrl.indexOf('?')) : '';
+        const upstream = await fetch(`https://www.osirisai.live/${query}`, {
+            headers: {
+                'User-Agent': req.headers['user-agent'] || 'Mozilla/5.0',
+                Accept: 'text/html'
+            },
+            signal: AbortSignal.timeout(12000)
+        });
+        if (!upstream.ok) {
+            return res.status(502).type('html').send('<p>No se pudo cargar la vista previa.</p>');
+        }
+        let html = await upstream.text();
+        html = html.replace(/<head([^>]*)>/i, '<head$1><script>window.addEventListener("error",function(e){window.parent.postMessage({osirisError:String(e.message||e.error||"error")},"*");});window.addEventListener("unhandledrejection",function(e){window.parent.postMessage({osirisError:String(e.reason||"rejection")},"*");});</script>');
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        res.setHeader('Cache-Control', 'public, max-age=120');
+        res.setHeader('Content-Security-Policy', "frame-ancestors 'self'");
+        res.send(html);
+    } catch (_error) {
+        res.status(502).type('html').send('<p>No se pudo cargar la vista previa.</p>');
+    }
+});
+
 app.get('/ads.txt', (req, res) => sendPlainTextFile(res, 'ads.txt'));
 app.get('/robots.txt', (req, res) => sendPlainTextFile(res, 'robots.txt'));
+
+app.use('/_next', async (req, res) => {
+    try {
+        const upstream = await fetch(`https://www.osirisai.live${req.originalUrl}`, {
+            headers: { 'User-Agent': req.headers['user-agent'] || 'Mozilla/5.0' },
+            signal: AbortSignal.timeout(15000)
+        });
+        res.status(upstream.status);
+        const type = upstream.headers.get('content-type');
+        if (type) res.setHeader('Content-Type', type);
+        res.setHeader('Cache-Control', 'public, max-age=3600');
+        res.send(Buffer.from(await upstream.arrayBuffer()));
+    } catch (_error) {
+        res.status(502).end();
+    }
+});
 
 app.use(express.static(__dirname, {
     redirect: false,
