@@ -652,6 +652,88 @@ app.patch('/api/admin/account', authRequired, adminRequired, async (req, res) =>
     }
 });
 
+const NEWS_FEEDS = [
+    'https://news.google.com/rss/search?q=inteligencia+artificial&hl=es-419&gl=ES&ceid=ES:es',
+    'https://www.theverge.com/rss/ai-artificial-intelligence/index.xml'
+];
+let newsCache = { at: 0, items: [] };
+
+function decodeXml(text) {
+    return String(text || '')
+        .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
+        .replace(/&amp;/g, '&')
+        .replace(/&lt;/g, '<')
+        .replace(/&gt;/g, '>')
+        .replace(/&quot;/g, '"')
+        .replace(/&#39;|&apos;/g, "'");
+}
+
+function xmlTag(block, name) {
+    const match = block.match(new RegExp(`<${name}[^>]*>([\\s\\S]*?)</${name}>`, 'i'));
+    return match ? decodeXml(match[1]).trim() : '';
+}
+
+function stripTags(html) {
+    return decodeXml(html).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+function extractImage(block) {
+    const media = block.match(/<media:content[^>]+url=["']([^"']+)["']/i)
+        || block.match(/<enclosure[^>]+url=["']([^"']+)["']/i)
+        || block.match(/<img[^>]+src=["']([^"']+)["']/i);
+    return media ? decodeXml(media[1]) : '';
+}
+
+async function loadAiNews() {
+    if (Date.now() - newsCache.at < 20 * 60 * 1000 && newsCache.items.length) return newsCache.items;
+    const collected = [];
+    for (const url of NEWS_FEEDS) {
+        try {
+            const response = await fetch(url, {
+                headers: { 'User-Agent': 'MiespacioNews/1.0' },
+                signal: AbortSignal.timeout(8000)
+            });
+            if (!response.ok) continue;
+            const xml = await response.text();
+            const blocks = xml.match(/<item[\s\S]*?<\/item>/gi) || [];
+            for (const block of blocks.slice(0, 8)) {
+                const title = stripTags(xmlTag(block, 'title'));
+                const link = xmlTag(block, 'link') || ((block.match(/<link[^>]+href=["']([^"']+)["']/i) || [])[1] || '');
+                if (!title || !link) continue;
+                collected.push({
+                    title,
+                    link,
+                    source: stripTags(xmlTag(block, 'source')) || 'Noticias IA',
+                    published: xmlTag(block, 'pubDate'),
+                    summary: stripTags(xmlTag(block, 'description')).slice(0, 180),
+                    image: extractImage(block)
+                });
+            }
+        } catch (_error) {
+            // Si una fuente falla, seguimos con las demás.
+        }
+    }
+    const seen = new Set();
+    const items = collected.filter((item) => {
+        const key = item.title.toLowerCase();
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+    }).slice(0, 9);
+    if (items.length) newsCache = { at: Date.now(), items };
+    return newsCache.items;
+}
+
+app.get('/api/news', async (_req, res) => {
+    try {
+        const items = await loadAiNews();
+        res.setHeader('Cache-Control', 'public, max-age=600');
+        res.json({ updatedAt: newsCache.at || Date.now(), items });
+    } catch (_error) {
+        res.status(500).json({ error: 'No se pudieron cargar las noticias' });
+    }
+});
+
 app.get('/api/subscription/options', (req, res) => {
     res.json({
         title: 'Herramientas Exclusivas VIP',

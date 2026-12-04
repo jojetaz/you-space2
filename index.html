@@ -71,13 +71,37 @@
 
     <main class="main-content">
         <section class="hero" id="hero-section">
-            <h1 class="hero-title">
-                Tu Espacio de Herramientas <span class="hero-accent">Tecnológicas e IA</span>
-            </h1>
-            <p class="hero-description">
-                Descubre y potencia tu creatividad con las últimas herramientas de inteligencia artificial, software, hardware y recursos educativos en un solo lugar.
-            </p>
-            <button class="cta-button">Explorar Ahora &gt;</button>
+            <div class="hero-copy">
+                <p class="section-kicker">Miespacio</p>
+                <h1 class="hero-title">
+                    Tu espacio de herramientas <span class="hero-accent">tecnológicas e IA</span>
+                </h1>
+                <p class="hero-description">
+                    Noticias que se actualizan solas, recursos para crear y un catálogo para explorar inteligencia artificial, software y hardware en un solo lugar.
+                </p>
+                <div class="hero-actions">
+                    <button class="cta-button" type="button">Explorar herramientas</button>
+                    <a class="cta-ghost" href="#noticias-ia">Ver noticias de IA</a>
+                </div>
+            </div>
+            <div class="hero-stage">
+                <canvas id="hero-canvas" aria-hidden="true"></canvas>
+                <img class="hero-photo" src="hero-ia.jpg" alt="Escena abstracta de inteligencia artificial en azul y cian">
+            </div>
+        </section>
+
+        <section class="news-section" id="news-section" aria-labelledby="noticias-ia">
+            <div class="section-head">
+                <div>
+                    <p class="section-kicker"><span class="live-dot"></span> Actualización automática</p>
+                    <h2 id="noticias-ia">Noticias de IA</h2>
+                    <p class="section-lead">Titulares recientes de fuentes públicas. Se renuevan solos, sin que tengas que publicar nada.</p>
+                </div>
+                <span class="news-updated" id="news-updated"></span>
+            </div>
+            <div class="news-grid" id="news-grid">
+                <p class="news-status">Cargando noticias…</p>
+            </div>
         </section>
 
         <!-- Contenedor reservado: Auto Ads de AdSense puede inyectar aquí; o pega una unidad display real -->

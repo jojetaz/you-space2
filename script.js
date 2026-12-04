@@ -212,6 +212,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function closeAllPanels() {
         document.getElementById('hero-section')?.classList.add('hidden');
+        document.getElementById('news-section')?.classList.add('hidden');
         document.getElementById('cards-section')?.classList.add('hidden');
         document.getElementById('tools-panel')?.classList.remove('active');
         document.getElementById('community-panel')?.classList.remove('active');
@@ -221,6 +222,7 @@ document.addEventListener('DOMContentLoaded', function() {
     function showHome() {
         currentPanel = 'home';
         document.getElementById('hero-section')?.classList.remove('hidden');
+        document.getElementById('news-section')?.classList.remove('hidden');
         document.getElementById('cards-section')?.classList.remove('hidden');
         document.getElementById('tools-panel')?.classList.remove('active');
         document.getElementById('community-panel')?.classList.remove('active');
@@ -831,6 +833,78 @@ document.addEventListener('DOMContentLoaded', function() {
         e.preventDefault();
         document.querySelector('.cards-grid')?.scrollIntoView({ behavior: 'smooth' });
     });
+
+    function formatNewsDate(value) {
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return '';
+        return date.toLocaleString('es', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    }
+
+    function renderNews(items, updatedAt) {
+        const grid = document.getElementById('news-grid');
+        const stamp = document.getElementById('news-updated');
+        if (!grid) return;
+        if (!items.length) {
+            grid.innerHTML = '<p class="news-status">No hay titulares disponibles en este momento.</p>';
+            return;
+        }
+        grid.innerHTML = items.map((item) => `
+            <a class="news-card" href="${escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer" ${item.image ? `style="--card-image:url('${escapeHtml(item.image)}')"` : ''}>
+                <span class="news-source">${escapeHtml(item.source || 'IA')}</span>
+                <h3>${escapeHtml(item.title)}</h3>
+                ${item.summary ? `<p class="news-summary">${escapeHtml(item.summary)}</p>` : ''}
+            </a>
+        `).join('');
+        if (stamp && updatedAt) stamp.textContent = `Actualizado ${formatNewsDate(updatedAt)}`;
+    }
+
+    async function loadNews() {
+        try {
+            const data = await apiRequest('/api/news');
+            renderNews(Array.isArray(data.items) ? data.items : [], data.updatedAt);
+        } catch (_error) {
+            const grid = document.getElementById('news-grid');
+            if (grid) grid.innerHTML = '<p class="news-status">No se pudieron cargar las noticias. Inténtalo de nuevo en unos minutos.</p>';
+        }
+    }
+
+    function startHeroAnimation() {
+        const canvas = document.getElementById('hero-canvas');
+        if (!canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const ctx = canvas.getContext('2d');
+        const dots = Array.from({ length: 48 }, () => ({
+            x: Math.random(),
+            y: Math.random(),
+            r: 0.6 + Math.random() * 1.8,
+            s: 0.15 + Math.random() * 0.45
+        }));
+        function resize() {
+            const ratio = Math.min(window.devicePixelRatio || 1, 2);
+            canvas.width = canvas.clientWidth * ratio;
+            canvas.height = canvas.clientHeight * ratio;
+        }
+        function frame(time) {
+            const w = canvas.width;
+            const h = canvas.height;
+            ctx.clearRect(0, 0, w, h);
+            dots.forEach((dot, index) => {
+                const y = ((dot.y + time * 0.00003 * dot.s) % 1) * h;
+                const x = (dot.x * w) + Math.sin(time * 0.001 + index) * 12;
+                ctx.beginPath();
+                ctx.fillStyle = `rgba(0, 194, 255, ${0.25 + dot.r / 6})`;
+                ctx.arc(x, y, dot.r * (window.devicePixelRatio || 1), 0, Math.PI * 2);
+                ctx.fill();
+            });
+            requestAnimationFrame(frame);
+        }
+        resize();
+        window.addEventListener('resize', resize);
+        requestAnimationFrame(frame);
+    }
+
+    loadNews();
+    setInterval(loadNews, 20 * 60 * 1000);
+    startHeroAnimation();
 
     document.querySelector('.search-btn')?.addEventListener('click', () => {
         if (currentPanel !== 'tools') return showInfoModal('Búsqueda', 'Abre una categoría para buscar herramientas.');
