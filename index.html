@@ -341,16 +341,14 @@
           </div>
         </div>
 
-        <!-- Columna Derecha: vista previa en vivo de Osiris -->
-        <div class="lg:col-span-6 relative flex items-center justify-center">
-          <div id="pulsarContainer" class="relative w-full overflow-hidden rounded-3xl border border-sky-400/25 bg-[#050918] shadow-[0_0_60px_-15px_rgba(168,85,247,0.35)] aspect-video min-h-[460px]">
-            <iframe
-              title="Vista previa de Osiris"
-              class="absolute inset-0 h-full w-full border-0 bg-[#02040a]"
-              loading="lazy"
-              referrerpolicy="no-referrer-when-downgrade"
-              src="/vista-osiris/?layers=flights,private,jets,military,maritime,satellites,sat_comms,sat_military,sat_navigation,sat_earth,sat_science,cctv,cctv_previews,live_news,earthquakes,global_incidents,day_night,cables,sdk_sea,sdk_air,sdk_naval,wind_controls,rain_controls"
-            ></iframe>
+        <!-- Columna Derecha: mapa de Osiris -->
+        <div class="lg:col-span-6 relative flex flex-col justify-center gap-4">
+          <div id="pulsarContainer" class="relative w-full overflow-hidden rounded-3xl border border-sky-400/25 bg-[#050918] shadow-[0_0_60px_-15px_rgba(168,85,247,0.35)]">
+            <img
+              src="/osiris-preview.jpg"
+              alt="Mapa de Osiris con embarcaciones, aeronaves y satélites sobre América del Sur"
+              class="block w-full h-auto"
+            >
             <a
               href="https://www.osirisai.live/?layers=flights,private,jets,military,maritime,satellites,sat_comms,sat_military,sat_navigation,sat_earth,sat_science,cctv,cctv_previews,live_news,earthquakes,global_incidents,day_night,cables,sdk_sea,sdk_air,sdk_naval,wind_controls,rain_controls"
               target="_blank"
@@ -358,6 +356,9 @@
               class="absolute bottom-3 right-3 z-20 px-3 py-1.5 rounded-xl bg-[#050918]/90 border border-sky-400/40 text-sky-200 text-xs font-medium backdrop-blur-md"
             >Abrir mapa</a>
           </div>
+          <p class="text-base sm:text-lg text-slate-300/90 leading-relaxed">
+            Ve en tiempo real embarcaciones, aeronaves, satélites, alarmas forestales y desastres naturales. Accede a cámaras web públicas a través de esta página.
+          </p>
         </div>
 
       </div>
